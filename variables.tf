@@ -62,6 +62,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_frontdoor_origin_groups : (
+        v.health_probe == null || (contains(["Http", "Https"], v.health_probe.protocol))
+      )
+    ])
+    error_message = "must be one of: Http, Https"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_origin_groups : (
+        v.health_probe == null || (v.health_probe.request_type == null || (contains(["GET", "HEAD"], v.health_probe.request_type)))
+      )
+    ])
+    error_message = "must be one of: GET, HEAD"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_frontdoor_origin_groups : (
         v.health_probe == null || (v.health_probe.interval_in_seconds >= 1 && v.health_probe.interval_in_seconds <= 255)
       )
     ])
@@ -83,6 +99,6 @@ EOT
     ])
     error_message = "must be between 0 and 50"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
